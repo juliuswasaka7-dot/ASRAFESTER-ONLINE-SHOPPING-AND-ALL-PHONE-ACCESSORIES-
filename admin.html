@@ -1,1 +1,610 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123C85">
+<title>ASRAFESTER ADMIN DASHBOARD</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#eef1f6;color:#17233b}
+header{background:#123C85;color:white;padding:18px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h2{font-size:20px}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer}
+.logout{background:white;color:#123C85}
+main{max-width:1100px;margin:auto;padding:18px}
+.card{background:white;padding:18px;border-radius:12px;margin-bottom:17px;box-shadow:0 2px 9px #0000000d}
+h3{color:#123C85;margin-bottom:15px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #cbd2df;border-radius:7px;margin:7px 0 13px;font-size:15px;background:white}
+textarea{min-height:75px;resize:vertical}
+.primary{background:#123C85;color:white}
+.danger{background:#c62828;color:white}
+.secondary{background:#e6ebf3;color:#123C85}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{background:#f0f4fb;padding:15px;border-radius:9px}
+.stat strong{display:block;font-size:24px;color:#123C85;margin-top:7px}
+.product{border:1px solid #e0e5ed;border-radius:9px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.product img{width:85px;height:85px;object-fit:cover;border-radius:7px;background:#eef1f6}
+.product-info{flex:1;min-width:140px}
+.product-info h4{margin-bottom:6px}
+.small{font-size:13px;color:#68758a}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.order{border:1px solid #e0e5ed;border-radius:9px;padding:14px;margin:10px 0}
+.hidden{display:none!important}
+#message{padding:12px;border-radius:7px;margin:10px 0;display:none}
+.success{background:#e3f5e8;color:#176b31}
+.error{background:#ffebeb;color:#a21d1d}
+label{font-weight:bold;font-size:14px}
+.preview{width:110px;height:110px;object-fit:cover;border-radius:8px;display:none;margin:5px 0 12px}
+hr{border:0;border-top:1px solid #e6e9ef;margin:17px 0}
+@media(max-width:500px){header h2{font-size:16px}main{padding:10px}.card{padding:13px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>ASRAFESTER ADMIN</h2>
+<button class="logout hidden" id="logoutBtn">LOG OUT</button>
+</header>
+
+<main>
+
+<div id="message"></div>
+
+<!-- LOGIN -->
+<section id="loginSection" class="card">
+<h3>Administrator Login</h3>
+<p class="small">Sign in using your registered ASRAFESTER administrator account.</p>
+<form id="loginForm">
+<label>Admin Email</label>
+<input type="email" id="email" required autocomplete="username">
+
+<label>Password</label>
+<input type="password" id="password" required autocomplete="current-password">
+
+<button class="primary" type="submit" id="loginBtn">LOGIN</button>
+</form>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hidden">
+
+<div class="card">
+<h3>Dashboard Overview</h3>
+<div class="grid">
+<div class="stat">Total Products<strong id="totalProducts">0</strong></div>
+<div class="stat">Total Orders<strong id="totalOrders">0</strong></div>
+<div class="stat">Pending Orders<strong id="pendingOrders">0</strong></div>
+<div class="stat">Customers<strong id="totalCustomers">0</strong></div>
+</div>
+</div>
+
+<!-- ADD / EDIT PRODUCT -->
+<div class="card">
+<h3 id="formTitle">Add New Product</h3>
+
+<form id="productForm">
+<input type="hidden" id="productId">
+
+<label>Product Name</label>
+<input id="productName" type="text" required placeholder="Enter product name">
+
+<label>Description</label>
+<textarea id="productDescription" placeholder="Product description"></textarea>
+
+<label>Price (UGX)</label>
+<input id="productPrice" type="number" min="0" step="1" required placeholder="Enter price">
+
+<label>Category</label>
+<input id="productCategory" type="text" value="Phones and Accessories">
+
+<label>Stock Quantity</label>
+<input id="productStock" type="number" min="0" step="1" value="1" required>
+
+<label>Product Picture</label>
+<input id="productImage" type="file" accept="image/*">
+<img id="imagePreview" class="preview" alt="Selected product picture">
+
+<label>Availability</label>
+<select id="productAvailable">
+<option value="true">Available</option>
+<option value="false">Unavailable</option>
+</select>
+
+<button class="primary" type="submit" id="saveProductBtn">SAVE PRODUCT</button>
+<button class="secondary hidden" type="button" id="cancelEditBtn">CANCEL EDIT</button>
+</form>
+</div>
+
+<!-- PRODUCTS -->
+<div class="card">
+<h3>Manage Products</h3>
+<input type="search" id="productSearch" placeholder="Search products...">
+<div id="productsList"></div>
+</div>
+
+<!-- ORDERS -->
+<div class="card">
+<h3>Customer Orders</h3>
+<button class="secondary" id="refreshOrdersBtn">REFRESH ORDERS</button>
+<div id="ordersList"></div>
+</div>
+
+<!-- CUSTOMERS -->
+<div class="card">
+<h3>Customers</h3>
+<div id="customersList"></div>
+</div>
+
+</section>
+</main>
+
+<script>
+/* ASRAFESTER SUPABASE CONNECTION */
+const SUPABASE_URL = "https://xqthjdzakvwyyfbiqpfw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RSOVBFgfC7jqelpV9ZPvlA_LRhxP6XR";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false
+  }
+});
+
+const BUCKET = "asrafester-products";
+
+const $ = id => document.getElementById(id);
+
+let products = [];
+let orders = [];
+let currentImageUrl = "";
+
+function message(text, type="success"){
+  $("message").textContent = text;
+  $("message").className = type;
+  $("message").style.display = "block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage(){
+  $("message").style.display = "none";
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+function money(value){
+  return "UGX " + Number(value || 0).toLocaleString("en-UG");
+}
+
+function showDashboard(){
+  $("loginSection").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+}
+
+function showLogin(){
+  $("loginSection").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+}
+
+/* ADMIN LOGIN */
+$("loginForm").addEventListener("submit", async event=>{
+  event.preventDefault();
+  clearMessage();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "PLEASE WAIT...";
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "LOGIN";
+
+  if(error){
+    message("Login failed: " + error.message,"error");
+    return;
+  }
+
+  if(!data.user){
+    message("Unable to identify administrator.","error");
+    await db.auth.signOut();
+    return;
+  }
+
+  // Verify that this account is registered as an ASRAFESTER admin.
+  const {data:admin,error:adminError} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",data.user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    await db.auth.signOut();
+    message("This account is not registered as an ASRAFESTER administrator.","error");
+    return;
+  }
+
+  showDashboard();
+  message("Welcome to ASRAFESTER administration.");
+  await loadAll();
+});
+
+/* LOGOUT */
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  products=[];
+  orders=[];
+  showLogin();
+  $("loginForm").reset();
+  resetProductForm();
+  message("You have logged out successfully.");
+});
+
+/* LOAD DASHBOARD */
+async function loadAll(){
+  await Promise.all([
+    loadProducts(),
+    loadOrders()
+  ]);
+  updateStats();
+}
+
+/* LOAD PRODUCTS */
+async function loadProducts(){
+  const {data,error} = await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    message("Could not load products: "+error.message,"error");
+    return;
+  }
+
+  products = data || [];
+  renderProducts();
+  updateStats();
+}
+
+/* DISPLAY PRODUCTS */
+function renderProducts(){
+  const search = $("productSearch").value.toLowerCase();
+
+  const filtered = products.filter(p =>
+    String(p.name).toLowerCase().includes(search) ||
+    String(p.category).toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    $("productsList").innerHTML =
+      "<p class='small'>No products found. Add your own products above.</p>";
+    return;
+  }
+
+  $("productsList").innerHTML = filtered.map(p=>`
+    <div class="product">
+      ${p.image_url
+        ? `<img src="${escapeHTML(p.image_url)}" alt="Product">`
+        : `<div class="product" style="width:85px;height:85px;justify-content:center;margin:0"><span class="small">No photo</span></div>`
+      }
+      <div class="product-info">
+        <h4>${escapeHTML(p.name)}</h4>
+        <p>${escapeHTML(p.category || "")}</p>
+        <p><b>${money(p.price)}</b></p>
+        <p class="small">Stock: ${Number(p.stock || 0)} |
+        ${p.available ? "Available" : "Unavailable"}</p>
+        <div class="actions">
+          <button class="secondary" onclick="editProduct(${Number(p.id)})">EDIT</button>
+          <button class="danger" onclick="deleteProduct(${Number(p.id)})">DELETE</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+$("productSearch").addEventListener("input",renderProducts);
+
+/* IMAGE PREVIEW */
+$("productImage").addEventListener("change",()=>{
+  const file = $("productImage").files[0];
+  const preview = $("imagePreview");
+
+  if(!file){
+    preview.style.display="none";
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    message("Please select an image file.","error");
+    $("productImage").value="";
+    preview.style.display="none";
+    return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    message("Image is too large. Please select an image below 5 MB.","error");
+    $("productImage").value="";
+    preview.style.display="none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display="block";
+});
+
+/* UPLOAD PRODUCT IMAGE */
+async function uploadImage(file){
+  const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+  const filePath = Date.now()+"-"+Math.random().toString(36).slice(2)+"."+(extension || "jpg");
+
+  const {error} = await db.storage
+    .from(BUCKET)
+    .upload(filePath,file,{
+      cacheControl:"3600",
+      upsert:false,
+      contentType:file.type
+    });
+
+  if(error) throw error;
+
+  const {data} = db.storage.from(BUCKET).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+/* SAVE PRODUCT */
+$("productForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearMessage();
+
+  const id = $("productId").value;
+  const file = $("productImage").files[0];
+
+  $("saveProductBtn").disabled=true;
+  $("saveProductBtn").textContent="SAVING...";
+
+  try{
+    let imageUrl = currentImageUrl;
+
+    if(file){
+      imageUrl = await uploadImage(file);
+    }
+
+    const product = {
+      name:$("productName").value.trim(),
+      description:$("productDescription").value.trim(),
+      price:Number($("productPrice").value),
+      category:$("productCategory").value.trim() || "Phones and Accessories",
+      stock:Number($("productStock").value),
+      available:$("productAvailable").value === "true",
+      image_url:imageUrl
+    };
+
+    if(!product.name || product.price < 0 || product.stock < 0){
+      throw new Error("Please enter valid product details.");
+    }
+
+    let result;
+
+    if(id){
+      result = await db.from("products").update(product).eq("id",id);
+    }else{
+      result = await db.from("products").insert(product);
+    }
+
+    if(result.error) throw result.error;
+
+    resetProductForm();
+    await loadProducts();
+    message(id ? "Product updated successfully." : "Product added successfully.");
+
+  }catch(error){
+    message("Could not save product: "+error.message,"error");
+  }finally{
+    $("saveProductBtn").disabled=false;
+    $("saveProductBtn").textContent="SAVE PRODUCT";
+  }
+});
+
+/* EDIT PRODUCT */
+window.editProduct = function(id){
+  const p = products.find(item=>Number(item.id)===Number(id));
+  if(!p) return;
+
+  $("productId").value=p.id;
+  $("productName").value=p.name || "";
+  $("productDescription").value=p.description || "";
+  $("productPrice").value=p.price || 0;
+  $("productCategory").value=p.category || "";
+  $("productStock").value=p.stock || 0;
+  $("productAvailable").value=String(p.available);
+  currentImageUrl=p.image_url || "";
+
+  if(currentImageUrl){
+    $("imagePreview").src=currentImageUrl;
+    $("imagePreview").style.display="block";
+  }else{
+    $("imagePreview").style.display="none";
+  }
+
+  $("formTitle").textContent="Edit Product";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("saveProductBtn").textContent="UPDATE PRODUCT";
+
+  $("productForm").scrollIntoView({behavior:"smooth"});
+};
+
+/* DELETE PRODUCT */
+window.deleteProduct = async function(id){
+  const p=products.find(item=>Number(item.id)===Number(id));
+  if(!p) return;
+
+  if(!confirm("Delete "+p.name+" permanently?")) return;
+
+  const {error}=await db.from("products").delete().eq("id",id);
+
+  if(error){
+    message("Delete failed: "+error.message,"error");
+    return;
+  }
+
+  await loadProducts();
+  message("Product deleted successfully.");
+};
+
+/* RESET PRODUCT FORM */
+function resetProductForm(){
+  $("productForm").reset();
+  $("productId").value="";
+  $("productCategory").value="Phones and Accessories";
+  $("productStock").value=1;
+  $("productAvailable").value="true";
+  $("imagePreview").style.display="none";
+  $("productImage").value="";
+  currentImageUrl="";
+  $("formTitle").textContent="Add New Product";
+  $("saveProductBtn").textContent="SAVE PRODUCT";
+  $("cancelEditBtn").classList.add("hidden");
+}
+
+$("cancelEditBtn").addEventListener("click",resetProductForm);
+
+/* LOAD ORDERS */
+async function loadOrders(){
+  const {data,error}=await db
+    .from("orders")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    message("Could not load orders: "+error.message,"error");
+    return;
+  }
+
+  orders=data || [];
+  renderOrders();
+  renderCustomers();
+  updateStats();
+}
+
+/* DISPLAY ORDERS */
+function renderOrders(){
+  if(!orders.length){
+    $("ordersList").innerHTML="<p class='small'>No customer orders yet.</p>";
+    return;
+  }
+
+  $("ordersList").innerHTML=orders.map(o=>{
+    let items="";
+
+    try{
+      const list=Array.isArray(o.items) ? o.items : [];
+      items=list.map(item=>
+        `${escapeHTML(item.name || item.product_name || "Product")} × ${escapeHTML(item.quantity || 1)}`
+      ).join("<br>");
+    }catch(e){
+      items="Order items unavailable";
+    }
+
+    return `
+      <div class="order">
+        <h4>Order #${escapeHTML(o.id)}</h4>
+        <p><b>Customer:</b> ${escapeHTML(o.customer_name)}</p>
+        <p><b>Phone:</b> ${escapeHTML(o.phone)}</p>
+        <p><b>Address:</b> ${escapeHTML(o.address || "Not provided")}</p>
+        <p><b>Items:</b><br>${items || "No item details"}</p>
+        <p><b>Total:</b> ${money(o.total)}</p>
+        <p><b>Date:</b> ${escapeHTML(o.created_at ? new Date(o.created_at).toLocaleString() : "")}</p>
+        <label>Order Status</label>
+        <select id="status-${Number(o.id)}">
+          ${["Pending","Processing","Completed","Cancelled"].map(s=>
+            `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`
+          ).join("")}
+        </select>
+        <button class="primary" onclick="updateOrder(${Number(o.id)})">UPDATE STATUS</button>
+      </div>
+    `;
+  }).join("");
+}
+
+/* UPDATE ORDER STATUS */
+window.updateOrder=async function(id){
+  const status=$("status-"+id).value;
+
+  const {error}=await db.from("orders")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    message("Could not update order: "+error.message,"error");
+    return;
+  }
+
+  await loadOrders();
+  message("Order status updated.");
+};
+
+/* CUSTOMERS FROM ORDERS */
+function renderCustomers(){
+  if(!orders.length){
+    $("customersList").innerHTML="<p class='small'>No customers yet.</p>";
+    return;
+  }
+
+  const customers=new Map();
+
+  orders.forEach(o=>{
+    const phone=String(o.phone || "");
+    if(phone && !customers.has(phone)){
+      customers.set(phone,{
+        name:o.customer_name,
+        phone:phone,
+        address:o.address || ""
+      });
+    }
+  });
+
+  $("customersList").innerHTML=[...customers.values()].map(c=>`
+    <div class="order">
+      <b>${escapeHTML(c.name)}</b>
+      <p>Phone: ${escapeHTML(c.phone)}</p>
+      <p>Address: ${escapeHTML(c.address || "Not provided")}</p>
+    </div>
+  `).join("");
+}
+
+/* STATISTICS */
+function updateStats(){
+  $("totalProducts").textContent=products.length;
+  $("totalOrders").textContent=orders.length;
+  $("pendingOrders").textContent=orders.filter(o=>o.status==="Pending").length;
+
+  const customers=new Set(orders.map(o=>o.phone).filter(Boolean));
+  $("totalCustomers").textContent=customers.size;
+}
+
+$("refreshOrdersBtn").addEventListener("click",loadOrders);
+
+</script>
+</body>
+</html>
