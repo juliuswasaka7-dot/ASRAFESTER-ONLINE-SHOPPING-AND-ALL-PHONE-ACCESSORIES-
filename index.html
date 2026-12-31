@@ -1,1 +1,384 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123C85">
+<title>ASRAFESTER ONLINE SHOPPING</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+ font-family:Arial,sans-serif;
+ background:#fff;
+ color:#123C85;
+}
+header{
+ background:#123C85;
+ color:white;
+ padding:24px 18px;
+}
+.top{
+ max-width:1200px;
+ margin:auto;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+}
+.logo{
+ font-size:clamp(24px,5vw,48px);
+ font-weight:800;
+ line-height:1.35;
+}
+.cart{
+ background:white;
+ color:#123C85;
+ border:0;
+ border-radius:20px;
+ padding:16px 22px;
+ font-size:clamp(16px,3vw,26px);
+ font-weight:bold;
+ cursor:pointer;
+}
+nav{
+ background:#102F68;
+ display:flex;
+ justify-content:space-around;
+ padding:24px 5px;
+}
+nav a{
+ color:white;
+ text-decoration:none;
+ font-size:clamp(15px,3vw,25px);
+}
+.hero{
+ min-height:560px;
+ background:linear-gradient(120deg,#16458f,#2866b2);
+ color:white;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ padding:65px 20px;
+ border-radius:0 0 45px 0;
+}
+.hero-content{max-width:950px}
+.hero h1{
+ font-size:clamp(36px,8vw,76px);
+ line-height:1.35;
+ font-weight:800;
+ margin-bottom:35px;
+}
+.hero p{
+ font-size:clamp(18px,3.5vw,30px);
+ line-height:1.6;
+ color:#e1e9f7;
+}
+.hero button{
+ background:#BFC7D5;
+ color:#123C85;
+ border:0;
+ padding:16px 30px;
+ border-radius:10px;
+ margin-top:30px;
+ font-weight:bold;
+ font-size:17px;
+}
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:35px 20px;
+}
+h2{margin-bottom:20px}
+.search{
+ width:100%;
+ padding:15px;
+ border:1px solid #ccc;
+ border-radius:10px;
+ margin-bottom:20px;
+ font-size:16px;
+}
+.categories{
+ display:flex;
+ gap:10px;
+ overflow-x:auto;
+ margin-bottom:25px;
+}
+.categories button{
+ padding:12px 17px;
+ border:1px solid #123C85;
+ border-radius:25px;
+ background:white;
+ color:#123C85;
+ white-space:nowrap;
+}
+.categories .active{
+ background:#123C85;
+ color:white;
+}
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:16px;
+}
+.product{
+ background:white;
+ border:1px solid #dce2eb;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 3px 12px #0001;
+}
+.product-image{
+ height:145px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:#eef1f6;
+ font-size:55px;
+}
+.product-info{padding:13px}
+.product-info h3{font-size:16px}
+.product-info button{
+ background:#123C85;
+ color:white;
+ width:100%;
+ border:0;
+ padding:12px;
+ border-radius:7px;
+ margin-top:10px;
+}
+footer{
+ background:#123C85;
+ color:white;
+ text-align:center;
+ padding:30px 15px;
+ line-height:1.8;
+}
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:50;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+}
+.modal-content{
+ background:white;
+ width:100%;
+ max-width:450px;
+ max-height:85vh;
+ overflow:auto;
+ border-radius:15px;
+ padding:22px;
+ color:#123C85;
+}
+.modal-content input{
+ width:100%;
+ padding:13px;
+ margin:9px 0;
+ border:1px solid #ccc;
+ border-radius:7px;
+}
+.close{
+ float:right;
+ padding:8px 12px;
+ border:0;
+}
+.checkout{
+ background:#123C85;
+ color:white;
+ border:0;
+ width:100%;
+ padding:14px;
+ border-radius:8px;
+ margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div class="logo">ASRAFESTER<br>ONLINE SHOPPING</div>
+  <button class="cart" onclick="openCart()">
+   🛒 CART (<span id="count">0</span>)
+  </button>
+ </div>
+</header>
+
+<nav>
+ <a href="#home">HOME</a>
+ <a href="#products">PRODUCTS</a>
+ <a href="#about">ABOUT</a>
+ <a href="#contact">CONTACT</a>
+</nav>
+
+<section class="hero" id="home">
+ <div class="hero-content">
+  <h1>WELCOME TO<br>ASRAFESTER<br>ONLINE SHOPPING</h1>
+  <p>Your destination for smartphones and all phone accessories.</p>
+  <button onclick="document.getElementById('products').scrollIntoView()">
+   EXPLORE PRODUCTS
+  </button>
+ </div>
+</section>
+
+<section class="container" id="products">
+ <h2>OUR PRODUCTS</h2>
+
+ <input class="search" id="search"
+ placeholder="Search for products..."
+ oninput="displayProducts()">
+
+ <div class="categories">
+  <button class="active" onclick="setCategory('All',this)">All</button>
+  <button onclick="setCategory('Phones',this)">Phones</button>
+  <button onclick="setCategory('Chargers',this)">Chargers</button>
+  <button onclick="setCategory('Audio',this)">Audio</button>
+  <button onclick="setCategory('Accessories',this)">Accessories</button>
+ </div>
+
+ <div class="products" id="productsList"></div>
+</section>
+
+<section class="container" id="about">
+ <h2>ABOUT ASRAFESTER</h2>
+ <p>Welcome to ASRAFESTER ONLINE SHOPPING, your destination for smartphones and all phone accessories.</p>
+</section>
+
+<section class="container" id="contact">
+ <h2>CONTACT US</h2>
+ <p>WhatsApp: +256 761 610197</p>
+ <p>We are ready to help you with your shopping.</p>
+</section>
+
+<footer>
+ <h2>ASRAFESTER ONLINE SHOPPING</h2>
+ <p>PHONES AND ALL PHONE ACCESSORIES</p>
+ <p>Shop smart. Shop with ASRAFESTER.</p>
+ <p>© 2026 ASRAFESTER</p>
+</footer>
+
+<div class="modal" id="cartModal">
+ <div class="modal-content">
+  <button class="close" onclick="closeCart()">CLOSE ✕</button>
+  <h2>YOUR CART</h2>
+  <div id="cartItems"></div>
+  <input id="customerName" placeholder="Your full name">
+  <input id="customerPhone" placeholder="Your phone number" type="tel">
+  <button class="checkout" onclick="checkout()">ORDER ON WHATSAPP</button>
+ </div>
+</div>
+
+<script>
+const WHATSAPP="256761610197";
+
+const products=[
+ {id:1,name:"Smartphones",category:"Phones",icon:"📱"},
+ {id:2,name:"Phone Chargers",category:"Chargers",icon:"🔌"},
+ {id:3,name:"Earphones",category:"Audio",icon:"🎧"},
+ {id:4,name:"Headphones",category:"Audio",icon:"🎧"},
+ {id:5,name:"Phone Covers",category:"Accessories",icon:"📱"},
+ {id:6,name:"Screen Protectors",category:"Accessories",icon:"🛡️"},
+ {id:7,name:"Power Banks",category:"Accessories",icon:"🔋"},
+ {id:8,name:"USB Cables",category:"Chargers",icon:"🔌"}
+];
+
+let cart=[];
+let category="All";
+
+function displayProducts(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const list=document.getElementById("productsList");
+ list.innerHTML="";
+
+ products.filter(p=>
+ (category==="All"||p.category===category)&&
+ p.name.toLowerCase().includes(search)
+ ).forEach(p=>{
+ list.innerHTML+=`
+ <div class="product">
+  <div class="product-image">${p.icon}</div>
+  <div class="product-info">
+   <h3>${p.name}</h3>
+   <p>Contact for price</p>
+   <button onclick="addToCart(${p.id})">ADD TO CART</button>
+  </div>
+ </div>`;
+ });
+}
+
+function setCategory(c,btn){
+ category=c;
+ document.querySelectorAll(".categories button")
+ .forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ displayProducts();
+}
+
+function addToCart(id){
+ const p=cart.find(x=>x.id===id);
+ if(p)p.quantity++;
+ else cart.push({...products.find(x=>x.id===id),quantity:1});
+ updateCart();
+ alert("Added to cart successfully!");
+}
+
+function updateCart(){
+ document.getElementById("count").textContent=
+ cart.reduce((s,p)=>s+p.quantity,0);
+}
+
+function openCart(){
+ document.getElementById("cartModal").style.display="flex";
+ showCart();
+}
+
+function closeCart(){
+ document.getElementById("cartModal").style.display="none";
+}
+
+function showCart(){
+ const box=document.getElementById("cartItems");
+ box.innerHTML="";
+ if(!cart.length)box.innerHTML="<p>Your cart is empty.</p>";
+ cart.forEach(p=>{
+ box.innerHTML+=`<p style="padding:10px 0;border-bottom:1px solid #ddd">
+ ${p.name} × ${p.quantity}
+ <button onclick="removeItem(${p.id})">Remove</button>
+ </p>`;
+ });
+}
+
+function removeItem(id){
+ cart=cart.filter(p=>p.id!==id);
+ updateCart();
+ showCart();
+}
+
+function checkout(){
+ if(!cart.length)return alert("Your cart is empty.");
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ if(!name||!phone)return alert("Enter your name and phone number.");
+
+ let message="NEW ASRAFESTER ORDER%0A";
+ message+="Customer: "+encodeURIComponent(name)+"%0A";
+ message+="Phone: "+encodeURIComponent(phone)+"%0A";
+ message+="Products:%0A";
+ cart.forEach(p=>{
+ message+=encodeURIComponent(p.name+" x "+p.quantity)+"%0A";
+ });
+ window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
+}
+
+displayProducts();
+</script>
+</body>
+</html>
