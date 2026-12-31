@@ -5,198 +5,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123C85">
+<meta name="description" content="ASRAFESTER ONLINE SHOPPING - Phones and all phone accessories.">
 <title>ASRAFESTER ONLINE SHOPPING</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{
- font-family:Arial,sans-serif;
- background:#fff;
- color:#123C85;
-}
+body{font-family:Arial,sans-serif;background:#fff;color:#17233b}
+
 header{
- background:#123C85;
- color:white;
- padding:24px 18px;
+background:#123C85;color:white;padding:18px 5%;
+display:flex;justify-content:space-between;align-items:center;gap:12px
 }
-.top{
- max-width:1200px;
- margin:auto;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
+.logo{font-size:clamp(21px,4vw,32px);font-weight:bold;letter-spacing:1px}
+.logo span{color:#BFC7D5}
+.cart-button{
+background:white;color:#123C85;padding:12px 16px;
+border-radius:8px;font-weight:bold;border:0;cursor:pointer
 }
-.logo{
- font-size:clamp(24px,5vw,48px);
- font-weight:800;
- line-height:1.35;
-}
-.cart{
- background:white;
- color:#123C85;
- border:0;
- border-radius:20px;
- padding:16px 22px;
- font-size:clamp(16px,3vw,26px);
- font-weight:bold;
- cursor:pointer;
-}
+
 nav{
- background:#102F68;
- display:flex;
- justify-content:space-around;
- padding:24px 5px;
+background:#09295f;display:flex;justify-content:center;
+gap:30px;padding:15px;flex-wrap:wrap
 }
-nav a{
- color:white;
- text-decoration:none;
- font-size:clamp(15px,3vw,25px);
-}
+nav a{color:white;text-decoration:none;font-weight:bold;font-size:14px}
+nav a:hover{color:#BFC7D5}
+
 .hero{
- min-height:560px;
- background:linear-gradient(120deg,#16458f,#2866b2);
- color:white;
- display:flex;
- justify-content:center;
- align-items:center;
- text-align:center;
- padding:65px 20px;
- border-radius:0 0 45px 0;
+background:linear-gradient(120deg,#123C85,#285db0);
+color:white;text-align:center;padding:75px 15px
 }
-.hero-content{max-width:950px}
-.hero h1{
- font-size:clamp(36px,8vw,76px);
- line-height:1.35;
- font-weight:800;
- margin-bottom:35px;
-}
-.hero p{
- font-size:clamp(18px,3.5vw,30px);
- line-height:1.6;
- color:#e1e9f7;
-}
+.hero h1{font-size:clamp(29px,6vw,48px);margin-bottom:15px}
+.hero p{font-size:17px;line-height:1.6;color:#edf2ff}
 .hero button{
- background:#BFC7D5;
- color:#123C85;
- border:0;
- padding:16px 30px;
- border-radius:10px;
- margin-top:30px;
- font-weight:bold;
- font-size:17px;
+margin-top:23px;background:white;color:#123C85;
+padding:14px 25px;border:0;border-radius:7px;
+font-weight:bold;cursor:pointer
 }
-.container{
- max-width:1100px;
- margin:auto;
- padding:35px 20px;
-}
-h2{margin-bottom:20px}
+
+section{padding:45px 5%;scroll-margin-top:15px}
+.section-title{text-align:center;color:#123C85;font-size:27px;margin-bottom:25px}
 .search{
- width:100%;
- padding:15px;
- border:1px solid #ccc;
- border-radius:10px;
- margin-bottom:20px;
- font-size:16px;
+display:block;width:min(100%,500px);margin:0 auto 25px;
+padding:14px;border:1px solid #bdc8d8;border-radius:8px;font-size:16px
 }
-.categories{
- display:flex;
- gap:10px;
- overflow-x:auto;
- margin-bottom:25px;
-}
-.categories button{
- padding:12px 17px;
- border:1px solid #123C85;
- border-radius:25px;
- background:white;
- color:#123C85;
- white-space:nowrap;
-}
-.categories .active{
- background:#123C85;
- color:white;
-}
+
 .products{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
- gap:16px;
+display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px
 }
 .product{
- background:white;
- border:1px solid #dce2eb;
- border-radius:12px;
- overflow:hidden;
- box-shadow:0 3px 12px #0001;
+border:1px solid #dce2ec;border-radius:12px;overflow:hidden;
+background:white;box-shadow:0 3px 12px #0000000b;
+display:flex;flex-direction:column
 }
 .product-image{
- height:145px;
- display:flex;
- justify-content:center;
- align-items:center;
- background:#eef1f6;
- font-size:55px;
+height:190px;background:#f0f3f8;display:flex;
+align-items:center;justify-content:center;overflow:hidden
 }
-.product-info{padding:13px}
-.product-info h3{font-size:16px}
-.product-info button{
- background:#123C85;
- color:white;
- width:100%;
- border:0;
- padding:12px;
- border-radius:7px;
- margin-top:10px;
+.product-image img{width:100%;height:100%;object-fit:contain}
+.no-photo{color:#738096;font-size:13px}
+.product-content{padding:15px;display:flex;flex-direction:column;flex:1}
+.product-content h3{color:#123C85;margin-bottom:8px}
+.description{font-size:13px;color:#647087;line-height:1.5;flex:1}
+.price{font-size:19px;font-weight:bold;color:#123C85;margin:12px 0}
+.stock{font-size:12px;color:#647087;margin-bottom:12px}
+.add-button{
+background:#123C85;color:white;border:0;border-radius:7px;
+padding:12px;cursor:pointer;font-weight:bold
 }
-footer{
- background:#123C85;
- color:white;
- text-align:center;
- padding:30px 15px;
- line-height:1.8;
+.add-button:disabled{background:#9ba7ba;cursor:not-allowed}
+.empty{text-align:center;color:#65728a;padding:35px 10px;grid-column:1/-1}
+
+.about{background:#f0f3f8;text-align:center}
+.about p{max-width:700px;margin:auto;line-height:1.8;color:#536078}
+
+.contact{text-align:center}
+.contact p{margin:10px 0;color:#536078}
+.whatsapp{
+display:inline-block;margin-top:15px;background:#168b4c;color:white;
+text-decoration:none;padding:14px 22px;border-radius:7px;font-weight:bold
 }
+
+footer{background:#09295f;color:white;text-align:center;padding:22px 10px;font-size:13px}
+
 .modal{
- display:none;
- position:fixed;
- inset:0;
- background:#0009;
- z-index:50;
- justify-content:center;
- align-items:center;
- padding:15px;
+position:fixed;inset:0;background:#0009;display:none;
+justify-content:center;align-items:center;padding:12px;z-index:20
 }
+.modal.show{display:flex}
 .modal-content{
- background:white;
- width:100%;
- max-width:450px;
- max-height:85vh;
- overflow:auto;
- border-radius:15px;
- padding:22px;
- color:#123C85;
+background:white;width:100%;max-width:550px;max-height:90vh;
+overflow:auto;border-radius:12px;padding:20px
 }
-.modal-content input{
- width:100%;
- padding:13px;
- margin:9px 0;
- border:1px solid #ccc;
- border-radius:7px;
+.modal-header{
+display:flex;justify-content:space-between;align-items:center;margin-bottom:15px
 }
 .close{
- float:right;
- padding:8px 12px;
- border:0;
+border:0;background:#e8edf5;color:#123C85;
+padding:9px 12px;border-radius:6px;cursor:pointer
 }
+.cart-item{
+display:flex;justify-content:space-between;gap:10px;
+padding:12px 0;border-bottom:1px solid #e2e7ef
+}
+.cart-item-info{flex:1}
+.cart-item button{
+padding:6px 9px;background:#e8edf5;color:#123C85;
+border:0;border-radius:5px;margin:2px
+}
+.total{font-size:20px;font-weight:bold;color:#123C85;text-align:right;margin:18px 0}
+label{display:block;font-weight:bold;font-size:14px;margin-top:12px}
+input,textarea{
+width:100%;padding:12px;border:1px solid #cbd3df;
+border-radius:7px;margin-top:6px;font-size:15px
+}
+textarea{min-height:70px}
 .checkout{
- background:#123C85;
- color:white;
- border:0;
- width:100%;
- padding:14px;
- border-radius:8px;
- margin-top:15px;
+width:100%;padding:14px;background:#168b4c;color:white;
+border:0;border-radius:7px;font-weight:bold;margin-top:15px;cursor:pointer
+}
+.notice{
+padding:12px;background:#edf3ff;color:#123C85;
+border-radius:7px;margin:12px 0;font-size:13px
+}
+
+@media(max-width:500px){
+header{padding:15px 12px}
+nav{gap:17px;padding:13px 8px}
+nav a{font-size:12px}
+.hero{padding:55px 12px}
+section{padding:35px 13px}
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product-image{height:145px}
+.product-content{padding:10px}
+.product-content h3{font-size:14px}
+.price{font-size:16px}
+.add-button{font-size:12px;padding:10px 5px}
 }
 </style>
 </head>
@@ -204,181 +150,388 @@ footer{
 <body>
 
 <header>
- <div class="top">
-  <div class="logo">ASRAFESTER<br>ONLINE SHOPPING</div>
-  <button class="cart" onclick="openCart()">
-   🛒 CART (<span id="count">0</span>)
-  </button>
- </div>
+<div class="logo">ASRA<span>FESTER</span></div>
+<button class="cart-button" onclick="openCart()">
+🛒 CART (<span id="cartCount">0</span>)
+</button>
 </header>
 
 <nav>
- <a href="#home">HOME</a>
- <a href="#products">PRODUCTS</a>
- <a href="#about">ABOUT</a>
- <a href="#contact">CONTACT</a>
+<a href="#home">HOME</a>
+<a href="#products">PRODUCTS</a>
+<a href="#about">ABOUT</a>
+<a href="#contact">CONTACT</a>
 </nav>
 
-<section class="hero" id="home">
- <div class="hero-content">
-  <h1>WELCOME TO<br>ASRAFESTER<br>ONLINE SHOPPING</h1>
-  <p>Your destination for smartphones and all phone accessories.</p>
-  <button onclick="document.getElementById('products').scrollIntoView()">
-   EXPLORE PRODUCTS
-  </button>
- </div>
+<div class="hero" id="home">
+<h1>WELCOME TO ASRAFESTER</h1>
+<p>ONLINE SHOPPING AND ALL PHONE ACCESSORIES</p>
+<p>Find phones and accessories in one place.</p>
+<button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+SHOP NOW
+</button>
+</div>
+
+<section id="products">
+<h2 class="section-title">OUR PRODUCTS</h2>
+<input class="search" id="search" type="search"
+placeholder="Search phones and accessories...">
+
+<div id="productsList" class="products">
+<div class="empty">Loading products...</div>
+</div>
 </section>
 
-<section class="container" id="products">
- <h2>OUR PRODUCTS</h2>
-
- <input class="search" id="search"
- placeholder="Search for products..."
- oninput="displayProducts()">
-
- <div class="categories">
-  <button class="active" onclick="setCategory('All',this)">All</button>
-  <button onclick="setCategory('Phones',this)">Phones</button>
-  <button onclick="setCategory('Chargers',this)">Chargers</button>
-  <button onclick="setCategory('Audio',this)">Audio</button>
-  <button onclick="setCategory('Accessories',this)">Accessories</button>
- </div>
-
- <div class="products" id="productsList"></div>
+<section class="about" id="about">
+<h2 class="section-title">ABOUT ASRAFESTER</h2>
+<p>
+Welcome to ASRAFESTER ONLINE SHOPPING, your online destination
+for phones and phone accessories. Browse our available products,
+choose what you need and place your order conveniently.
+</p>
 </section>
 
-<section class="container" id="about">
- <h2>ABOUT ASRAFESTER</h2>
- <p>Welcome to ASRAFESTER ONLINE SHOPPING, your destination for smartphones and all phone accessories.</p>
-</section>
-
-<section class="container" id="contact">
- <h2>CONTACT US</h2>
- <p>WhatsApp: +256 761 610197</p>
- <p>We are ready to help you with your shopping.</p>
+<section class="contact" id="contact">
+<h2 class="section-title">CONTACT US</h2>
+<p>Need help or want to ask about a product?</p>
+<p><b>WhatsApp: +256 761 610197</b></p>
+<a class="whatsapp" href="https://wa.me/256761610197"
+target="_blank" rel="noopener">
+CHAT WITH US ON WHATSAPP
+</a>
 </section>
 
 <footer>
- <h2>ASRAFESTER ONLINE SHOPPING</h2>
- <p>PHONES AND ALL PHONE ACCESSORIES</p>
- <p>Shop smart. Shop with ASRAFESTER.</p>
- <p>© 2026 ASRAFESTER</p>
+<p>© <span id="year"></span> ASRAFESTER ONLINE SHOPPING.</p>
+<p>Phones and all phone accessories.</p>
 </footer>
 
+<!-- SHOPPING CART -->
 <div class="modal" id="cartModal">
- <div class="modal-content">
-  <button class="close" onclick="closeCart()">CLOSE ✕</button>
-  <h2>YOUR CART</h2>
-  <div id="cartItems"></div>
-  <input id="customerName" placeholder="Your full name">
-  <input id="customerPhone" placeholder="Your phone number" type="tel">
-  <button class="checkout" onclick="checkout()">ORDER ON WHATSAPP</button>
- </div>
+<div class="modal-content">
+
+<div class="modal-header">
+<h2 style="color:#123C85">Your Shopping Cart</h2>
+<button class="close" onclick="closeCart()">CLOSE</button>
+</div>
+
+<div id="cartItems"></div>
+<div class="total" id="cartTotal">Total: UGX 0</div>
+
+<div class="notice">
+Your order will be sent directly to ASRAFESTER on WhatsApp.
+</div>
+
+<form id="checkoutForm">
+
+<label>Your Full Name</label>
+<input id="customerName" required placeholder="Enter your name">
+
+<label>Phone Number</label>
+<input id="customerPhone" type="tel" required placeholder="Enter phone number">
+
+<label>Delivery Address</label>
+<textarea id="customerAddress" required
+placeholder="Enter your location or delivery address"></textarea>
+
+<button class="checkout" id="placeOrderBtn" type="submit">
+PLACE ORDER ON WHATSAPP
+</button>
+
+</form>
+</div>
 </div>
 
 <script>
-const WHATSAPP="256761610197";
 
-const products=[
- {id:1,name:"Smartphones",category:"Phones",icon:"📱"},
- {id:2,name:"Phone Chargers",category:"Chargers",icon:"🔌"},
- {id:3,name:"Earphones",category:"Audio",icon:"🎧"},
- {id:4,name:"Headphones",category:"Audio",icon:"🎧"},
- {id:5,name:"Phone Covers",category:"Accessories",icon:"📱"},
- {id:6,name:"Screen Protectors",category:"Accessories",icon:"🛡️"},
- {id:7,name:"Power Banks",category:"Accessories",icon:"🔋"},
- {id:8,name:"USB Cables",category:"Chargers",icon:"🔌"}
-];
+/* ASRAFESTER SUPABASE CONNECTION */
+const SUPABASE_URL = "https://xqthjdzakvwyyfbiqpfw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_RSOVBFgfC7jqelpV9ZPvlA_LRhxP6XR";
 
-let cart=[];
-let category="All";
+/* YOUR DIRECT WHATSAPP NUMBER */
+const WHATSAPP_NUMBER = "256761610197";
 
-function displayProducts(){
- const search=document.getElementById("search").value.toLowerCase();
- const list=document.getElementById("productsList");
- list.innerHTML="";
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
- products.filter(p=>
- (category==="All"||p.category===category)&&
- p.name.toLowerCase().includes(search)
- ).forEach(p=>{
- list.innerHTML+=`
- <div class="product">
-  <div class="product-image">${p.icon}</div>
-  <div class="product-info">
-   <h3>${p.name}</h3>
-   <p>Contact for price</p>
-   <button onclick="addToCart(${p.id})">ADD TO CART</button>
-  </div>
- </div>`;
- });
+let products = [];
+let cart = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-function setCategory(c,btn){
- category=c;
- document.querySelectorAll(".categories button")
- .forEach(b=>b.classList.remove("active"));
- btn.classList.add("active");
- displayProducts();
+function money(value){
+ return "UGX "+Number(value || 0).toLocaleString("en-UG");
 }
 
+/* LOAD PRODUCTS FROM ADMIN DASHBOARD DATABASE */
+async function loadProducts(){
+
+ $("productsList").innerHTML =
+ "<div class='empty'>Loading products...</div>";
+
+ const {data,error}=await db
+  .from("products")
+  .select("*")
+  .eq("available",true)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("productsList").innerHTML =
+   "<div class='empty'>Unable to load products. Please refresh the page.</div>";
+  console.error(error);
+  return;
+ }
+
+ products=data || [];
+ renderProducts();
+}
+
+/* DISPLAY PRODUCTS */
+function renderProducts(){
+
+ const query=$("search").value.trim().toLowerCase();
+
+ const filtered=products.filter(p=>
+  String(p.name || "").toLowerCase().includes(query) ||
+  String(p.category || "").toLowerCase().includes(query) ||
+  String(p.description || "").toLowerCase().includes(query)
+ );
+
+ if(!filtered.length){
+  $("productsList").innerHTML =
+   "<div class='empty'>No products available. Please check again later.</div>";
+  return;
+ }
+
+ $("productsList").innerHTML=filtered.map(p=>{
+
+  const stock=Number(p.stock || 0);
+
+  const image=p.image_url
+   ? `<img src="${escapeHTML(p.image_url)}"
+      alt="${escapeHTML(p.name)}" loading="lazy"
+      onerror="this.style.display='none'">`
+   : `<span class="no-photo">No product picture uploaded</span>`;
+
+  return `
+   <article class="product">
+
+    <div class="product-image">${image}</div>
+
+    <div class="product-content">
+
+     <h3>${escapeHTML(p.name)}</h3>
+
+     <p class="description">
+      ${escapeHTML(p.description || "")}
+     </p>
+
+     <div class="price">${money(p.price)}</div>
+
+     <p class="stock">
+      ${stock>0 ? "In stock: "+stock : "Out of stock"}
+     </p>
+
+     <button class="add-button"
+      ${stock<=0?"disabled":""}
+      onclick="addToCart(${Number(p.id)})">
+
+      ${stock>0?"ADD TO CART":"OUT OF STOCK"}
+
+     </button>
+
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+$("search").addEventListener("input",renderProducts);
+
+/* ADD TO CART */
 function addToCart(id){
- const p=cart.find(x=>x.id===id);
- if(p)p.quantity++;
- else cart.push({...products.find(x=>x.id===id),quantity:1});
+
+ const product=products.find(p=>Number(p.id)===Number(id));
+ if(!product)return;
+
+ const existing=cart.find(item=>Number(item.id)===Number(id));
+ const quantity=existing ? existing.quantity : 0;
+
+ if(quantity>=Number(product.stock || 0)){
+  alert("Sorry, there is no more stock available.");
+  return;
+ }
+
+ if(existing){
+  existing.quantity++;
+ }else{
+  cart.push({
+   id:product.id,
+   name:product.name,
+   price:Number(product.price),
+   quantity:1
+  });
+ }
+
  updateCart();
- alert("Added to cart successfully!");
 }
 
+/* UPDATE CART */
 function updateCart(){
- document.getElementById("count").textContent=
- cart.reduce((s,p)=>s+p.quantity,0);
+
+ const count=cart.reduce((sum,item)=>sum+item.quantity,0);
+ $("cartCount").textContent=count;
+
+ if(!cart.length){
+  $("cartItems").innerHTML=
+   "<p class='empty'>Your cart is empty.</p>";
+
+  $("cartTotal").textContent="Total: UGX 0";
+  return;
+ }
+
+ $("cartItems").innerHTML=cart.map(item=>`
+  <div class="cart-item">
+
+   <div class="cart-item-info">
+    <b>${escapeHTML(item.name)}</b>
+    <p>${money(item.price)} × ${item.quantity}</p>
+   </div>
+
+   <div>
+    <button onclick="changeQuantity(${Number(item.id)},-1)">−</button>
+    <button onclick="changeQuantity(${Number(item.id)},1)">+</button>
+    <button onclick="removeItem(${Number(item.id)})">REMOVE</button>
+   </div>
+
+  </div>
+ `).join("");
+
+ const total=cart.reduce(
+  (sum,item)=>sum+item.price*item.quantity,0
+ );
+
+ $("cartTotal").textContent="Total: "+money(total);
 }
 
+/* CHANGE QUANTITY */
+function changeQuantity(id,change){
+
+ const item=cart.find(i=>Number(i.id)===Number(id));
+ const product=products.find(p=>Number(p.id)===Number(id));
+
+ if(!item || !product)return;
+
+ const next=item.quantity+change;
+
+ if(next<=0){
+  removeItem(id);
+  return;
+ }
+
+ if(next>Number(product.stock || 0)){
+  alert("You have reached the available stock quantity.");
+  return;
+ }
+
+ item.quantity=next;
+ updateCart();
+}
+
+/* REMOVE ITEM */
+function removeItem(id){
+ cart=cart.filter(item=>Number(item.id)!==Number(id));
+ updateCart();
+}
+
+/* OPEN AND CLOSE CART */
 function openCart(){
- document.getElementById("cartModal").style.display="flex";
- showCart();
+ updateCart();
+ $("cartModal").classList.add("show");
 }
 
 function closeCart(){
- document.getElementById("cartModal").style.display="none";
+ $("cartModal").classList.remove("show");
 }
 
-function showCart(){
- const box=document.getElementById("cartItems");
- box.innerHTML="";
- if(!cart.length)box.innerHTML="<p>Your cart is empty.</p>";
- cart.forEach(p=>{
- box.innerHTML+=`<p style="padding:10px 0;border-bottom:1px solid #ddd">
- ${p.name} × ${p.quantity}
- <button onclick="removeItem(${p.id})">Remove</button>
- </p>`;
+$("cartModal").addEventListener("click",event=>{
+ if(event.target===$("cartModal"))closeCart();
+});
+
+/* DIRECT WHATSAPP ORDER */
+$("checkoutForm").addEventListener("submit",event=>{
+
+ event.preventDefault();
+
+ if(!cart.length){
+  alert("Your shopping cart is empty.");
+  return;
+ }
+
+ const name=$("customerName").value.trim();
+ const phone=$("customerPhone").value.trim();
+ const address=$("customerAddress").value.trim();
+
+ if(!name || !phone || !address){
+  alert("Please complete all customer details.");
+  return;
+ }
+
+ const total=cart.reduce(
+  (sum,item)=>sum+item.price*item.quantity,0
+ );
+
+ let message=
+  "ASRAFESTER ONLINE SHOPPING ORDER\n\n"+
+  "CUSTOMER DETAILS\n"+
+  "Name: "+name+"\n"+
+  "Phone: "+phone+"\n"+
+  "Delivery Address: "+address+"\n\n"+
+  "ORDER DETAILS\n";
+
+ cart.forEach(item=>{
+  message+=
+   item.name+
+   " x "+item.quantity+
+   " = UGX "+
+   (item.price*item.quantity).toLocaleString("en-UG")+
+   "\n";
  });
-}
 
-function removeItem(id){
- cart=cart.filter(p=>p.id!==id);
- updateCart();
- showCart();
-}
+ message+=
+  "\nTOTAL: UGX "+total.toLocaleString("en-UG")+
+  "\n\nThank you for choosing ASRAFESTER!";
 
-function checkout(){
- if(!cart.length)return alert("Your cart is empty.");
- const name=document.getElementById("customerName").value.trim();
- const phone=document.getElementById("customerPhone").value.trim();
- if(!name||!phone)return alert("Enter your name and phone number.");
+ const whatsappURL=
+  "https://wa.me/"+WHATSAPP_NUMBER+
+  "?text="+encodeURIComponent(message);
 
- let message="NEW ASRAFESTER ORDER%0A";
- message+="Customer: "+encodeURIComponent(name)+"%0A";
- message+="Phone: "+encodeURIComponent(phone)+"%0A";
- message+="Products:%0A";
- cart.forEach(p=>{
- message+=encodeURIComponent(p.name+" x "+p.quantity)+"%0A";
- });
- window.open("https://wa.me/"+WHATSAPP+"?text="+message,"_blank");
-}
+ /* Open YOUR WhatsApp chat directly */
+ window.location.href=whatsappURL;
 
-displayProducts();
+});
+
+/* INITIALIZE WEBSITE */
+$("year").textContent=new Date().getFullYear();
+
+updateCart();
+loadProducts();
+
+/* REFRESH PRODUCTS WHEN CUSTOMER RETURNS */
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)loadProducts();
+});
+
 </script>
+
 </body>
 </html>
